@@ -326,6 +326,7 @@ function desenharConstrucao(agoraSec) {
     ctx.lineWidth = 1;
   }
 
+  // Nefilim (124x124 — imponentes e claros)
   for (const n of estado.nefilins) {
     ctx.beginPath();
     ctx.arc(n.x, n.y + 18, n.raioPercepcao, 0, Math.PI * 2);
@@ -341,15 +342,15 @@ function desenharConstrucao(agoraSec) {
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(n.x, n.y + 24, 24, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(n.x, n.y + 28, 32, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const passoN = Math.sin(agoraSec * 6 + n.baseX) * 2.5;
     if (SPRITES.nefilim.pronta) {
       ctx.save();
-      ctx.translate(n.x, n.y - 8 + passoN);
+      ctx.translate(n.x, n.y + passoN);
       ctx.scale(n.olhandoPara, 1);
-      ctx.drawImage(SPRITES.nefilim, -40, -42, 80, 80);
+      ctx.drawImage(SPRITES.nefilim, -62, -92, 124, 124);
       ctx.restore();
     } else {
       ctx.fillStyle = "#573b26";
@@ -360,25 +361,26 @@ function desenharConstrucao(agoraSec) {
 
     if (n.estadoIA !== "PATRULHA") {
       ctx.fillStyle = n.estadoIA === "PERSEGUICAO" ? "#ef4444" : "#fbbf24";
-      ctx.font = "bold 20px system-ui";
-      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 5, n.y - 46);
+      ctx.font = "bold 22px system-ui";
+      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 5, n.y - 96);
     }
   }
 
+  // Noe (96x96 — rosto, barba e tunica bem visiveis)
   const j = estado.jogador;
-  const passoJ = j.emMovimento ? Math.sin(agoraSec * 12) * 2.8 : 0;
+  const passoJ = j.emMovimento ? Math.sin(agoraSec * 12) * 3.0 : 0;
 
   ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
   ctx.beginPath();
-  ctx.ellipse(j.x, j.y + 18, 16, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(j.x, j.y + 24, 22, 8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (SPRITES.noe.pronta) {
     ctx.save();
-    ctx.translate(j.x, j.y - 6 + passoJ);
+    ctx.translate(j.x, j.y + passoJ);
     ctx.scale(j.olhandoPara, 1);
-    if (j.escondido) ctx.globalAlpha = 0.72;
-    ctx.drawImage(SPRITES.noe, -28, -30, 56, 56);
+    if (j.escondido) ctx.globalAlpha = 0.75;
+    ctx.drawImage(SPRITES.noe, -48, -68, 96, 96);
     ctx.restore();
   } else {
     ctx.fillStyle = "#e7dec8";
@@ -389,7 +391,7 @@ function desenharConstrucao(agoraSec) {
 
   if (j.qtdMadeira > 0 || j.qtdBetume > 0) {
     const label = j.qtdMadeira > 0 ? `${j.qtdMadeira}x ${j.tipoMadeiraCarregada}` : `${j.qtdBetume}x betume`;
-    desenharEtiquetaMapa(label, j.x - 32, j.y - 54);
+    desenharEtiquetaMapa(label, j.x - 36, j.y - 84);
   }
 
   const progressoClima = 1 - estado.tempoRestante / CONSTANTES_ARCA.TEMPO_INICIAL;
