@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Logos Canon — Fase 1: A Arca de Noé</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Logos Canon</h1>
+      <p class="subtitle">Fase 1 • O Desafio de Gôfer (Simulador Físico)</p>
+    </div>
+    <div class="status-badge" id="statusBadge">CONSTRUÇÃO</div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card">
+      <canvas id="gameCanvas" width="800" height="460"></canvas>
+
+      <div class="touch-controls" aria-label="Controles de movimento">
+        <div class="dpad">
+          <button type="button" class="pad-btn up" data-dir="up">▲</button>
+          <div class="dpad-mid">
+            <button type="button" class="pad-btn" data-dir="left">◀</button>
+            <button type="button" class="pad-btn" data-dir="down">▼</button>
+            <button type="button" class="pad-btn" data-dir="right">▶</button>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button type="button" id="btnDiluvio" class="btn primary">Iniciar Dilúvio</button>
+          <button type="button" id="btnAutoBuild" class="btn secondary">Completar Obra (Teste)</button>
+          <button type="button" id="btnReset" class="btn ghost">Reiniciar</button>
+        </div>
+      </div>
+
+      <p class="hint">
+        Mova Noé com <strong>WASD / Setas</strong> ou pelos botões acima. Encoste na <strong>Floresta</strong> (madeira), no <strong>Poço de Betume</strong> e entregue no <strong>Canteiro da Arca</strong> desviando dos <strong>Nefilim</strong>.
+      </p>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h2>Telemetria da Fase</h2>
+        <div class="metrics">
+          <div class="metric"><span>Tempo restante</span><strong id="mTempo">420.0 s</strong></div>
+          <div class="metric"><span>Etapas da Arca</span><strong id="mEtapas">0 / 20</strong></div>
+          <div class="metric"><span>Betume (vedação)</span><strong id="mBetume">0%</strong></div>
+          <div class="metric"><span>Carga (Mad / Bet)</span><strong id="mCarga">0 / 0</strong></div>
+          <div class="metric"><span>Peso / Velocidade</span><strong id="mPesoVel">0 kg • 180</strong></div>
+          <div class="metric"><span>Empuxo / Massa</span><strong id="mEmpuxo">—</strong></div>
+          <div class="metric"><span>Água infiltrada</span><strong id="mInfiltracao">0.0%</strong></div>
+          <div class="metric"><span>Inclinação</span><strong id="mInclinacao">0.0°</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Parâmetros de Engenharia (Simulação)</h2>
+        <div class="form-grid">
+          <label>
+            Comprimento (côvados)
+            <input type="number" id="inComp" value="300" min="50" max="500" />
+          </label>
+          <label>
+            Largura (côvados)
+            <input type="number" id="inLarg" value="50" min="10" max="200" />
+          </label>
+          <label>
+            Altura (côvados)
+            <input type="number" id="inAlt" value="30" min="10" max="100" />
+          </label>
+          <label>
+            Madeira escolhida
+            <select id="inMadeira">
+              <option value="gofer" selected>Madeira de Gôfer (Oficial)</option>
+              <option value="pinho">Pinho (Teste de falha)</option>
+              <option value="cedro">Cedro (Teste de falha)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card verdict-card" id="verdictBox">
+        <h2>Diagnóstico do Motor</h2>
+        <p id="verdictText">Em construção. Colete madeira de Gôfer e betume, entregue no canteiro e inicie o Dilúvio para testar a engenharia da Arca.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
