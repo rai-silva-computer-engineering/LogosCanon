@@ -41,7 +41,7 @@ body {
 
 .subtitle {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
 }
 
 .top-right {
@@ -79,7 +79,7 @@ body {
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(305px, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -111,7 +111,7 @@ body {
 .briefing-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(20, 16, 13, 0.82);
+  background: rgba(20, 16, 13, 0.86);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -124,7 +124,7 @@ body {
 }
 
 .briefing-card {
-  max-width: 480px;
+  max-width: 490px;
   background: #231d18;
   border: 1px solid #6b533b;
   border-radius: 12px;
@@ -148,7 +148,7 @@ body {
 }
 
 .briefing-card p {
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   color: #e7dfd6;
   line-height: 1.45;
   margin-bottom: 10px;
@@ -158,9 +158,9 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   margin-bottom: 14px;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   color: #d6c7b7;
 }
 
@@ -211,10 +211,10 @@ body {
 .btn {
   border: none;
   border-radius: 8px;
-  padding: 9px 13px;
+  padding: 9px 12px;
   font-weight: 600;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .btn.large {
@@ -231,7 +231,7 @@ body {
 .hint {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   line-height: 1.45;
 }
 
@@ -264,12 +264,12 @@ body {
 }
 
 .metric span {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--muted);
 }
 
 .metric strong {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .form-grid {
@@ -282,8 +282,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--muted);
+}
+
+.form-grid label.full-span {
+  grid-column: 1 / -1;
 }
 
 .form-grid input,
@@ -293,12 +297,12 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 7px 8px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
 }
 
 .verdict-card p {
-  font-size: 0.86rem;
-  line-height: 1.48;
+  font-size: 0.85rem;
+  line-height: 1.5;
   color: var(--text);
   margin-bottom: 8px;
 }
@@ -315,7 +319,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 6px 9px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   display: flex;
   justify-content: space-between;
   gap: 8px;
