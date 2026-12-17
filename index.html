@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1c1917" />
   <title>Logos Canon — Fase 1: A Arca de Noé</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
@@ -12,14 +12,36 @@
   <header class="topbar">
     <div>
       <h1>Logos Canon</h1>
-      <p class="subtitle">Fase 1 • O Desafio de Gôfer (Simulador Físico)</p>
+      <p class="subtitle">Fase 1 • O Desafio de Gôfer (Simulação 2D Natural)</p>
     </div>
-    <div class="status-badge" id="statusBadge">CONSTRUÇÃO</div>
+    <div class="top-right">
+      <button type="button" id="btnSom" class="btn-icon" title="Ativar/Desativar som">Som: ON</button>
+      <div class="status-badge" id="statusBadge">PREPARAÇÃO</div>
+    </div>
   </header>
 
   <main class="layout">
     <section class="stage-card">
-      <canvas id="gameCanvas" width="800" height="460"></canvas>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="800" height="460"></canvas>
+
+        <div class="briefing-overlay" id="briefingOverlay">
+          <div class="briefing-card">
+            <span class="briefing-tag">FASE 1 • INSTRUÇÃO DA OBRA</span>
+            <h2>Construa a Arca de Noé</h2>
+            <p>
+              Antes que o Dilúvio comece, reúna <strong>Madeira de Gôfer</strong> e <strong>Betume</strong> no vale, evitando os Nefilim que patrulham as trilhas.
+            </p>
+            <ul class="briefing-rules">
+              <li><strong>Dimensões exatas:</strong> 300 × 50 × 30 côvados</li>
+              <li><strong>Material obrigatório:</strong> Madeira de Gôfer (20 etapas)</li>
+              <li><strong>Vedação:</strong> aplique betume para impedir pontos de infiltração</li>
+              <li><strong>Tática:</strong> quanto maior a carga, menor a velocidade; use as rochas e o botão <em>Largar Carga</em> se precisar fugir</li>
+            </ul>
+            <button type="button" id="btnStart" class="btn primary large">Começar Construção</button>
+          </div>
+        </div>
+      </div>
 
       <div class="touch-controls" aria-label="Controles de movimento">
         <div class="dpad">
@@ -31,6 +53,7 @@
           </div>
         </div>
         <div class="quick-actions">
+          <button type="button" id="btnLargar" class="btn warn">Largar Carga</button>
           <button type="button" id="btnDiluvio" class="btn primary">Iniciar Dilúvio</button>
           <button type="button" id="btnAutoBuild" class="btn secondary">Completar Obra (Teste)</button>
           <button type="button" id="btnReset" class="btn ghost">Reiniciar</button>
@@ -38,7 +61,7 @@
       </div>
 
       <p class="hint">
-        Mova Noé com <strong>WASD / Setas</strong> ou pelos botões acima. Encoste na <strong>Floresta</strong> (madeira), no <strong>Poço de Betume</strong> e entregue no <strong>Canteiro da Arca</strong> desviando dos <strong>Nefilim</strong>.
+        <strong>Toque direto no mapa</strong> (no celular ou PC), use <strong>WASD / Setas</strong> ou os botões acima. Esconda-se atrás das <strong>rochas</strong> para quebrar a linha de visão dos Nefilim.
       </p>
     </section>
 
@@ -50,7 +73,7 @@
           <div class="metric"><span>Etapas da Arca</span><strong id="mEtapas">0 / 20</strong></div>
           <div class="metric"><span>Betume (vedação)</span><strong id="mBetume">0%</strong></div>
           <div class="metric"><span>Carga (Mad / Bet)</span><strong id="mCarga">0 / 0</strong></div>
-          <div class="metric"><span>Peso / Velocidade</span><strong id="mPesoVel">0 kg • 180</strong></div>
+          <div class="metric"><span>Peso / Velocidade</span><strong id="mPesoVel">0 kg • 185</strong></div>
           <div class="metric"><span>Empuxo / Massa</span><strong id="mEmpuxo">—</strong></div>
           <div class="metric"><span>Água infiltrada</span><strong id="mInfiltracao">0.0%</strong></div>
           <div class="metric"><span>Inclinação</span><strong id="mInclinacao">0.0°</strong></div>
@@ -58,7 +81,7 @@
       </div>
 
       <div class="card">
-        <h2>Parâmetros de Engenharia (Simulação)</h2>
+        <h2>Parâmetros de Engenharia</h2>
         <div class="form-grid">
           <label>
             Comprimento (côvados)
@@ -84,8 +107,9 @@
       </div>
 
       <div class="card verdict-card" id="verdictBox">
-        <h2>Diagnóstico do Motor</h2>
-        <p id="verdictText">Em construção. Colete madeira de Gôfer e betume, entregue no canteiro e inicie o Dilúvio para testar a engenharia da Arca.</p>
+        <h2>Boletim Técnico do Motor</h2>
+        <p id="verdictText">Revise os parâmetros e clique em Começar Construção.</p>
+        <ul class="boletim-list" id="boletimList"></ul>
       </div>
     </aside>
   </main>
