@@ -1,0 +1,10 @@
+{
+  "name": "Logos Canon — Fase 1: A Arca de Noé",
+  "short_name": "Logos Canon",
+  "description": "Jogo de engenharia, sobrevivência e obediência bíblica com simulação física.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any"
+}
