@@ -18,6 +18,13 @@ import {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+// Renderizacao interna em HD (2x = 1600x920) para nitidez em tela cheia
+const ESCALA_HD = 2;
+canvas.width = MAPA.largura * ESCALA_HD;
+canvas.height = MAPA.altura * ESCALA_HD;
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = "high";
+
 function carregarImagem(src) {
   const img = new Image();
   img.pronta = false;
@@ -79,7 +86,6 @@ let musicaTimer = null;
 let passoTimer = 0;
 let notaIdx = 0;
 
-// Escala oriental antiga (Re menor harmonico / Hijaz suave)
 const ESCALA_CALMA = [293.66, 311.13, 369.99, 392.0, 440.0, 392.0, 369.99, 311.13];
 const ESCALA_TENSA = [146.83, 155.56, 146.83, 130.81, 146.83, 174.61, 155.56, 146.83];
 
@@ -285,11 +291,9 @@ els.btnDiluvio.addEventListener("click", () => {
 
 els.btnRetry.addEventListener("click", reiniciarRapido);
 
-// Toque / clique direto no mapa para caminhar
 canvas.addEventListener("pointerdown", (e) => {
   if (estado.status !== "CONSTRUCAO" || !els.projetoModal.classList.contains("hidden")) return;
   const rect = canvas.getBoundingClientRect();
-  // Ajusta para object-fit: contain
   const scale = Math.min(rect.width / MAPA.largura, rect.height / MAPA.altura);
   const drawW = MAPA.largura * scale;
   const drawH = MAPA.altura * scale;
@@ -352,6 +356,8 @@ function bosqueProximo(px, py) {
 }
 
 function desenharConstrucao(agoraSec) {
+  ctx.setTransform(ESCALA_HD, 0, 0, ESCALA_HD, 0, 0);
+
   if (SPRITES.mapaVale.pronta) {
     ctx.drawImage(SPRITES.mapaVale, 0, 0, MAPA.largura, MAPA.altura);
   } else {
@@ -359,7 +365,7 @@ function desenharConstrucao(agoraSec) {
     ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
   }
 
-  // Arca real no canteiro (revelando conforme as 20 etapas)
+  // Arca real no canteiro
   const etapas = estado.arca.etapasConcluidas;
   const cx = MAPA.canteiro.x + 28;
   const cy = MAPA.canteiro.y + 18;
@@ -384,22 +390,20 @@ function desenharConstrucao(agoraSec) {
     ctx.restore();
   }
 
-  // Marcador discreto de clique no chao
   if (estado.destinoToque) {
     ctx.strokeStyle = "rgba(254, 243, 199, 0.75)";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(estado.destinoToque.x, estado.destinoToque.y, 7, 0, Math.PI * 2);
     ctx.stroke();
     ctx.lineWidth = 1;
   }
 
-  // Nefilim caminhando em 4 frames reais
+  // Nefilim (90x90 — proporcao equilibrada em tela cheia)
   const frameNef = Math.floor(agoraSec * 5.5) % 4;
   for (const n of estado.nefilins) {
-    // Anel discreto no solo (sem laser)
     ctx.beginPath();
-    ctx.arc(n.x, n.y + 20, n.raioPercepcao, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y + 16, n.raioPercepcao, 0, Math.PI * 2);
     ctx.strokeStyle =
       n.estadoIA === "PERSEGUICAO"
         ? "rgba(220, 38, 38, 0.45)"
@@ -410,9 +414,9 @@ function desenharConstrucao(agoraSec) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
     ctx.beginPath();
-    ctx.ellipse(n.x, n.y + 26, 30, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(n.x, n.y + 20, 22, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (SPRITES.nefilimWalk.pronta) {
@@ -421,22 +425,22 @@ function desenharConstrucao(agoraSec) {
       ctx.save();
       ctx.translate(n.x, n.y);
       ctx.scale(n.olhandoPara, 1);
-      ctx.drawImage(SPRITES.nefilimWalk, frameNef * fw, 0, fw, fh, -60, -90, 120, 120);
+      ctx.drawImage(SPRITES.nefilimWalk, frameNef * fw, 0, fw, fh, -45, -68, 90, 90);
       ctx.restore();
     }
 
     if (n.estadoIA !== "PATRULHA") {
       ctx.fillStyle = n.estadoIA === "PERSEGUICAO" ? "#ef4444" : "#fbbf24";
-      ctx.font = "bold 22px system-ui";
-      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 5, n.y - 94);
+      ctx.font = "bold 20px system-ui";
+      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 5, n.y - 72);
     }
   }
 
-  // Noe caminhando em 4 frames reais (ou parado com sprite idle)
+  // Noe (74x80 andando / 74x74 parado — levemente menor que os nefilins)
   const j = estado.jogador;
-  ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
   ctx.beginPath();
-  ctx.ellipse(j.x, j.y + 22, 20, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(j.x, j.y + 18, 16, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
@@ -448,22 +452,20 @@ function desenharConstrucao(agoraSec) {
     const frameNoe = Math.floor(agoraSec * 8.5) % 4;
     const fw = SPRITES.noeWalk.width / 4;
     const fh = SPRITES.noeWalk.height;
-    ctx.drawImage(SPRITES.noeWalk, frameNoe * fw, 0, fw, fh, -44, -72, 88, 100);
+    ctx.drawImage(SPRITES.noeWalk, frameNoe * fw, 0, fw, fh, -37, -60, 74, 80);
   } else if (SPRITES.noe.pronta) {
-    ctx.drawImage(SPRITES.noe, -46, -68, 92, 92);
+    ctx.drawImage(SPRITES.noe, -37, -56, 74, 74);
   }
   ctx.restore();
 
-  // Descoberta natural: so mostra o tipo da madeira quando Noe chega perto das arvores
   const bAtual = bosqueProximo(j.x, j.y);
   if (bAtual && estado.status === "CONSTRUCAO") {
-    desenharBalaoDiscreto(`Madeira: ${bAtual.id.toUpperCase()}`, j.x, j.y - 88);
+    desenharBalaoDiscreto(`Madeira: ${bAtual.id.toUpperCase()}`, j.x, j.y - 74);
   } else if (j.qtdMadeira > 0 || j.qtdBetume > 0) {
     const label = j.qtdMadeira > 0 ? `${j.qtdMadeira}x ${j.tipoMadeiraCarregada}` : `${j.qtdBetume}x betume`;
-    desenharBalaoDiscreto(label, j.x, j.y - 88);
+    desenharBalaoDiscreto(label, j.x, j.y - 74);
   }
 
-  // Clima escurecendo conforme o tempo cai
   const progressoClima = 1 - estado.tempoRestante / CONSTANTES_ARCA.TEMPO_INICIAL;
   if (progressoClima > 0.35) {
     ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.4, (progressoClima - 0.35) * 0.65)})`;
@@ -472,6 +474,8 @@ function desenharConstrucao(agoraSec) {
 }
 
 function desenharDiluvio() {
+  ctx.setTransform(ESCALA_HD, 0, 0, ESCALA_HD, 0, 0);
+
   const t = estado.diluvio.tempoDecorrido;
   const relampago = Math.sin(t * 9) > 0.97 ? 0.25 : 0;
 
@@ -557,7 +561,6 @@ function atualizarHUD(dt) {
     estado.arca.betumeExterno >= 0.7;
   els.btnProjeto.classList.toggle("pulse", prontoParaProjetar);
 
-  // Som suave de passos ao caminhar
   if (estado.status === "CONSTRUCAO" && estado.jogador.emMovimento) {
     passoTimer -= dt;
     if (passoTimer <= 0) {
