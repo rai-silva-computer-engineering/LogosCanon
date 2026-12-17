@@ -3,85 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1c1917" />
-  <title>Logos Canon — Fase 1: O Dilúvio</title>
+  <meta name="theme-color" content="#120e0b" />
+  <title>Logos Canon — O Dilúvio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>Logos Canon</h1>
-      <p class="subtitle">Fase 1 • O Dilúvio (Física, Cálculo e Obediência Bíblica)</p>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" width="800" height="460"></canvas>
+
+    <!-- HUD minimo flutuante -->
+    <div class="hud-top" id="hudTop">
+      <div class="hud-left">
+        <div class="pill">⏱ <strong id="hudTempo">420s</strong></div>
+        <div class="pill">🪵 <strong id="hudArca">0/20</strong></div>
+        <div class="pill">🪣 <strong id="hudBetume">0% / 0%</strong></div>
+        <div class="pill accent hidden" id="hudCargaWrap">🎒 <strong id="hudCarga"></strong></div>
+      </div>
+      <div class="hud-right">
+        <button type="button" id="btnProjeto" class="hud-btn primary">📐 Projeto (E)</button>
+        <button type="button" id="btnSom" class="hud-btn" title="Música e Som">🔊</button>
+        <button type="button" id="btnFullscreen" class="hud-btn" title="Tela Cheia">⛶</button>
+      </div>
     </div>
-    <div class="top-right">
-      <button type="button" id="btnSom" class="btn-icon" title="Ativar/Desativar som">Som: ON</button>
-      <div class="status-badge" id="statusBadge">CHAMADO</div>
+
+    <!-- Acao rapida flutuante (so aparece carregando) -->
+    <div class="hud-bottom">
+      <button type="button" id="btnLargar" class="hud-btn warn hidden">Largar Carga (Q)</button>
     </div>
-  </header>
 
-  <main class="layout">
-    <section class="stage-card">
-      <div class="canvas-wrap">
-        <canvas id="gameCanvas" width="800" height="460"></canvas>
+    <!-- Menu Inicial limpo (apenas na 1a vez) -->
+    <div class="overlay" id="titleOverlay">
+      <div class="menu-box">
+        <span class="tag">LOGOS CANON • FASE 1</span>
+        <h1>O Dilúvio</h1>
+        <p class="lead">Física, cálculo e obediência bíblica — Gênesis 6:14–16.</p>
+        <div class="menu-actions">
+          <button type="button" id="btnJogar" class="btn-main">JOGAR</button>
+          <button type="button" id="btnTutorial" class="btn-sub">Como jogar (opcional)</button>
+        </div>
+        <div class="tutorial-box hidden" id="tutorialBox">
+          <p><strong>Mover:</strong> WASD / Setas ou toque direto no mapa.</p>
+          <p><strong>Explorar:</strong> aproxime-se dos bosques para identificar a madeira correta, colete betume e entregue no canteiro desviando dos Nefilim (use as rochas para se esconder).</p>
+          <p><strong>Construir:</strong> aperte <strong>E</strong> ou clique em <strong>📐 Projeto</strong> para definir as medidas bíblicas e enfrentar o Dilúvio.</p>
+        </div>
+      </div>
+    </div>
 
-        <div class="briefing-overlay" id="briefingOverlay">
-          <div class="briefing-card">
-            <span class="briefing-tag">FASE 1 • GÊNESIS 6:14–16</span>
-            <h2>O Chamado de Noé</h2>
-            <p>
-              O Dilúvio virá sobre a terra. Deus entregou a Noé as coordenadas exatas da Arca — mas aqui <strong>não há cola na tela</strong>.
-            </p>
-            <ul class="briefing-rules">
-              <li><strong>Etapa 1 (Coleta):</strong> atravesse o vale hostil, escolha a madeira correta entre os bosques e colete betume.</li>
-              <li><strong>Etapa 2 (Projeto):</strong> preencha todas as medidas e detalhes arquitetônicos segundo <strong>Gênesis 6:14–16</strong> e aplique o betume corretamente.</li>
-              <li><strong>Retrabalho:</strong> corrigir erros no canteiro consome tempo real do cronômetro.</li>
-              <li><strong>Julgamento:</strong> qualquer desvio físico ou de obediência levará ao naufrágio.</li>
-            </ul>
-            <button type="button" id="btnStart" class="btn primary large">Aceitar o Chamado</button>
+    <!-- Modal da Prancheta da Arca (so abre quando o jogador quiser) -->
+    <div class="overlay hidden" id="projetoModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <div>
+            <span class="tag">PRANCHETA DA OBRA • GÊNESIS 6:14–16</span>
+            <h2>Projeto da Arca</h2>
           </div>
+          <button type="button" id="btnFecharProjeto" class="close-btn">✕</button>
         </div>
-      </div>
 
-      <div class="touch-controls" aria-label="Controles de movimento">
-        <div class="dpad">
-          <button type="button" class="pad-btn up" data-dir="up">▲</button>
-          <div class="dpad-mid">
-            <button type="button" class="pad-btn" data-dir="left">◀</button>
-            <button type="button" class="pad-btn" data-dir="down">▼</button>
-            <button type="button" class="pad-btn" data-dir="right">▶</button>
-          </div>
-        </div>
-        <div class="quick-actions">
-          <button type="button" id="btnLargar" class="btn warn">Largar Carga</button>
-          <button type="button" id="btnRefazer" class="btn secondary">Refazer Obra (-25s)</button>
-          <button type="button" id="btnDiluvio" class="btn primary">Enfrentar Dilúvio</button>
-          <button type="button" id="btnReset" class="btn ghost">Reiniciar</button>
-        </div>
-      </div>
-
-      <p class="hint">
-        <strong>Toque no mapa</strong>, use <strong>WASD / Setas</strong> ou o D-Pad. Escolha o bosque certo, evite os Nefilim usando as <strong>rochas</strong> e sele a Arca no canteiro.
-      </p>
-    </section>
-
-    <aside class="panel">
-      <div class="card">
-        <h2>Telemetria da Obra</h2>
-        <div class="metrics">
-          <div class="metric"><span>Tempo até o Dilúvio</span><strong id="mTempo">420.0 s</strong></div>
-          <div class="metric"><span>Etapas da Arca</span><strong id="mEtapas">0 / 20</strong></div>
-          <div class="metric"><span>Betume (Interno)</span><strong id="mBetumeInt">0%</strong></div>
-          <div class="metric"><span>Betume (Externo)</span><strong id="mBetumeExt">0%</strong></div>
-          <div class="metric"><span>Carga atual</span><strong id="mCarga">Vazio</strong></div>
-          <div class="metric"><span>Peso / Velocidade</span><strong id="mPesoVel">0 kg • 185</strong></div>
-          <div class="metric"><span>Empuxo / Massa</span><strong id="mEmpuxo">—</strong></div>
-          <div class="metric"><span>Água / Inclinação</span><strong id="mAguaInc">0.0% • 0.0°</strong></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Projeto da Arca (Gênesis 6:14–16)</h2>
         <div class="form-grid">
           <label>
             Comprimento (côvados)
@@ -120,15 +99,25 @@
             </select>
           </label>
         </div>
-      </div>
 
-      <div class="card verdict-card" id="verdictBox">
-        <h2>Julgamento e Diagnóstico</h2>
-        <p id="verdictText">Aceite o chamado, colete a madeira correta e preencha o projeto segundo Gênesis 6:14–16.</p>
-        <ul class="boletim-list" id="boletimList"></ul>
+        <div class="modal-actions">
+          <button type="button" id="btnRefazer" class="btn-warn">Refazer Obra (-25s)</button>
+          <button type="button" id="btnDiluvio" class="btn-main">Enfrentar Dilúvio</button>
+        </div>
       </div>
-    </aside>
-  </main>
+    </div>
+
+    <!-- Overlay de Fim / Game Over com reinicio instantaneo -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="modal-box">
+        <span class="tag" id="endTag">RESULTADO</span>
+        <h2 id="endTitle">Game Over</h2>
+        <p class="end-msg" id="endMsg"></p>
+        <ul class="boletim-list" id="boletimList"></ul>
+        <button type="button" id="btnRetry" class="btn-main">Tentar Novamente (Espaço)</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="./src/ui/app.js"></script>
 </body>
