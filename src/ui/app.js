@@ -1,3 +1,4 @@
+import { VISUAL_ASSETS } from "../assets/visualAssets.js";
 import {
   CONSTANTES_ARCA,
   calcularFlutuabilidade,
@@ -18,7 +19,6 @@ import {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Carregamento das 5 artes reais da pasta assets/
 function carregarImagem(src) {
   const img = new Image();
   img.pronta = false;
@@ -30,11 +30,11 @@ function carregarImagem(src) {
 }
 
 const SPRITES = {
-  mapaVale: carregarImagem("./assets/mapa-vale.jpg"),
-  noe: carregarImagem("./assets/noe.png"),
-  nefilim: carregarImagem("./assets/nefilim.png"),
-  arcaCanteiro: carregarImagem("./assets/arca-canteiro.png"),
-  arcaDiluvio: carregarImagem("./assets/arca-diluvio.png"),
+  mapaVale: carregarImagem(VISUAL_ASSETS.mapaVale),
+  noe: carregarImagem(VISUAL_ASSETS.noe),
+  nefilim: carregarImagem(VISUAL_ASSETS.nefilim),
+  arcaCanteiro: carregarImagem(VISUAL_ASSETS.arcaCanteiro),
+  arcaDiluvio: carregarImagem(VISUAL_ASSETS.arcaDiluvio),
 };
 
 const els = {
@@ -252,7 +252,6 @@ function desenharHUDCanvas() {
   const etapaConcluida = estado.arca.etapasConcluidas >= CONSTANTES_ARCA.TOTAL_ETAPAS;
   const betumeOk = estado.arca.betumeInterno >= 0.7 && estado.arca.betumeExterno >= 0.7;
 
-  // Barra compacta no topo do Canvas
   ctx.fillStyle = "rgba(20, 16, 13, 0.76)";
   ctx.fillRect(0, 0, MAPA.largura, 32);
   ctx.fillStyle = "#fef3c7";
@@ -265,7 +264,6 @@ function desenharHUDCanvas() {
     20
   );
 
-  // Aviso claro de transicao de etapa quando o material for reunido
   if (estado.status === "CONSTRUCAO" && etapaConcluida && betumeOk) {
     ctx.fillStyle = "rgba(21, 128, 61, 0.92)";
     ctx.beginPath();
@@ -282,7 +280,6 @@ function desenharHUDCanvas() {
 }
 
 function desenharConstrucao(agoraSec) {
-  // Fundo real ilustrado do vale (assets/mapa-vale.jpg)
   if (SPRITES.mapaVale.pronta) {
     ctx.drawImage(SPRITES.mapaVale, 0, 0, MAPA.largura, MAPA.altura);
   } else {
@@ -290,13 +287,11 @@ function desenharConstrucao(agoraSec) {
     ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
   }
 
-  // Etiquetas discretas dos 3 bosques e poco de betume
   for (const b of MAPA.bosques) {
     desenharEtiquetaMapa(b.nome.toUpperCase(), b.x + 6, b.y + 6);
   }
   desenharEtiquetaMapa("POCO DE BETUME", MAPA.betume.x + 48, MAPA.betume.y + 4);
 
-  // Arca real no canteiro (assets/arca-canteiro.png) revelando conforme as 20 etapas
   const etapas = estado.arca.etapasConcluidas;
   const cx = MAPA.canteiro.x + 28;
   const cy = MAPA.canteiro.y + 18;
@@ -322,7 +317,6 @@ function desenharConstrucao(agoraSec) {
   }
   desenharEtiquetaMapa(`CANTEIRO (${etapas}/20)`, MAPA.canteiro.x + 76, MAPA.canteiro.y + 194);
 
-  // Marcador de destino do clique/toque
   if (estado.destinoToque) {
     ctx.strokeStyle = "rgba(254, 243, 199, 0.85)";
     ctx.lineWidth = 2;
@@ -332,7 +326,6 @@ function desenharConstrucao(agoraSec) {
     ctx.lineWidth = 1;
   }
 
-  // Nefilim (sprite real assets/nefilim.png + anel discreto no solo)
   for (const n of estado.nefilins) {
     ctx.beginPath();
     ctx.arc(n.x, n.y + 18, n.raioPercepcao, 0, Math.PI * 2);
@@ -372,7 +365,6 @@ function desenharConstrucao(agoraSec) {
     }
   }
 
-  // Noe (sprite real assets/noe.png)
   const j = estado.jogador;
   const passoJ = j.emMovimento ? Math.sin(agoraSec * 12) * 2.8 : 0;
 
@@ -395,13 +387,11 @@ function desenharConstrucao(agoraSec) {
     ctx.fill();
   }
 
-  // Badge compacto de carga acima de Noe
   if (j.qtdMadeira > 0 || j.qtdBetume > 0) {
     const label = j.qtdMadeira > 0 ? `${j.qtdMadeira}x ${j.tipoMadeiraCarregada}` : `${j.qtdBetume}x betume`;
     desenharEtiquetaMapa(label, j.x - 32, j.y - 54);
   }
 
-  // Clima escurecendo conforme o tempo cai
   const progressoClima = 1 - estado.tempoRestante / CONSTANTES_ARCA.TEMPO_INICIAL;
   if (progressoClima > 0.35) {
     ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.4, (progressoClima - 0.35) * 0.65)})`;
@@ -421,7 +411,6 @@ function desenharDiluvio() {
   ctx.fillStyle = gradCeu;
   ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
 
-  // Chuva inclinada
   ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
   for (let i = 0; i < 85; i++) {
     const rx = (i * 73 + t * 290) % MAPA.largura;
@@ -432,7 +421,6 @@ function desenharDiluvio() {
     ctx.stroke();
   }
 
-  // Onda traseira
   ctx.fillStyle = "rgba(3, 105, 161, 0.58)";
   ctx.beginPath();
   ctx.moveTo(0, MAPA.altura);
@@ -443,7 +431,6 @@ function desenharDiluvio() {
   ctx.closePath();
   ctx.fill();
 
-  // Arca real em perfil (assets/arca-diluvio.png)
   const vedacao = calcularNivelVedacaoEfetiva(estado.arca);
   const arcaY = 232 + Math.sin(t * 2.5) * 10 + estado.arca.aguaInfiltrada * 95;
 
@@ -458,7 +445,6 @@ function desenharDiluvio() {
     ctx.fillRect(-140, -35, 280, 70);
   }
 
-  // Pontos de infiltracao (leak points) pulsando se faltar betume
   const qtdFuros = Math.max(0, Math.round((1 - vedacao) * 6));
   for (let i = 0; i < qtdFuros; i++) {
     const lx = -115 + i * 46;
@@ -470,7 +456,6 @@ function desenharDiluvio() {
   }
   ctx.restore();
 
-  // Onda frontal
   ctx.fillStyle = "rgba(2, 132, 199, 0.74)";
   ctx.beginPath();
   ctx.moveTo(0, MAPA.altura);
