@@ -8,22 +8,24 @@ import {
   avaliarFaseArca,
 } from "../engine/fisicaArca.js";
 
+// Coordenadas alinhadas ao mapa ilustrado assets/mapa-vale.jpg (800x460)
 export const MAPA = Object.freeze({
   largura: 800,
   altura: 460,
   bosques: [
-    { id: "cedro", nome: "Bosque de Cedro", x: 24, y: 26, w: 155, h: 74, cor: "#365314" },
-    { id: "gofer", nome: "Bosque de Gofer", x: 24, y: 112, w: 155, h: 74, cor: "#2d5a27" },
-    { id: "pinho", nome: "Bosque de Pinho", x: 24, y: 198, w: 155, h: 74, cor: "#3f6212" },
+    { id: "cedro", nome: "Bosque de Cedro", x: 92, y: 18, w: 195, h: 112 },
+    { id: "gofer", nome: "Bosque de Gofer", x: 10, y: 128, w: 168, h: 108 },
+    { id: "pinho", nome: "Bosque de Pinho", x: 10, y: 242, w: 145, h: 92 },
   ],
-  betume: { x: 26, y: 312, w: 155, h: 120 },
-  canteiro: { x: 550, y: 120, w: 220, h: 215 },
+  betume: { x: 68, y: 340, w: 245, h: 105 },
+  canteiro: { x: 465, y: 92, w: 308, h: 222 },
 });
 
+// Rochas naturais alinhadas ao mapa ilustrado
 export const ROCHAS = Object.freeze([
-  { x: 255, y: 235, raio: 23 },
-  { x: 472, y: 120, raio: 22 },
-  { x: 458, y: 350, raio: 23 },
+  { x: 375, y: 126, raio: 26 },
+  { x: 284, y: 252, raio: 26 },
+  { x: 452, y: 318, raio: 25 },
 ]);
 
 export function criarEstadoInicial(config = {}) {
@@ -36,10 +38,11 @@ export function criarEstadoInicial(config = {}) {
     eventoSom: null,
     destinoToque: null,
     jogador: {
-      x: 510,
-      y: 235,
-      raio: 13,
+      x: 500,
+      y: 225,
+      raio: 16,
       olhandoPara: -1,
+      emMovimento: false,
       qtdMadeira: 0,
       tipoMadeiraCarregada: null,
       qtdBetume: 0,
@@ -50,26 +53,28 @@ export function criarEstadoInicial(config = {}) {
     },
     nefilins: [
       {
-        x: 325,
-        y: 90,
-        baseX: 325,
-        minY: 60,
-        maxY: 400,
-        vy: 74,
-        raio: 18,
-        raioPercepcao: 90,
+        x: 335,
+        y: 88,
+        baseX: 335,
+        minY: 55,
+        maxY: 365,
+        vy: 66,
+        olhandoPara: 1,
+        raio: 22,
+        raioPercepcao: 92,
         estadoIA: "PATRULHA",
         timerAlerta: 0,
       },
       {
         x: 418,
-        y: 370,
+        y: 355,
         baseX: 418,
-        minY: 60,
-        maxY: 400,
-        vy: -86,
-        raio: 18,
-        raioPercepcao: 90,
+        minY: 75,
+        maxY: 385,
+        vy: -76,
+        olhandoPara: -1,
+        raio: 22,
+        raioPercepcao: 92,
         estadoIA: "PATRULHA",
         timerAlerta: 0,
       },
@@ -140,8 +145,8 @@ export function refazerObra(estado) {
 export function definirDestinoToque(estado, x, y) {
   if (estado.status !== "CONSTRUCAO") return;
   estado.destinoToque = {
-    x: Math.max(20, Math.min(MAPA.largura - 20, x)),
-    y: Math.max(20, Math.min(MAPA.altura - 20, y)),
+    x: Math.max(24, Math.min(MAPA.largura - 24, x)),
+    y: Math.max(24, Math.min(MAPA.altura - 24, y)),
   };
 }
 
@@ -177,10 +182,11 @@ export function atualizarFase1(estado, input, dt) {
       }
     }
 
+    estado.jogador.emMovimento = dx !== 0 || dy !== 0;
     if (dx !== 0) estado.jogador.olhandoPara = dx > 0 ? 1 : -1;
 
-    let nx = Math.max(20, Math.min(MAPA.largura - 20, estado.jogador.x + dx * estado.jogador.velocidadeAtual * dt));
-    let ny = Math.max(20, Math.min(MAPA.altura - 20, estado.jogador.y + dy * estado.jogador.velocidadeAtual * dt));
+    let nx = Math.max(24, Math.min(MAPA.largura - 24, estado.jogador.x + dx * estado.jogador.velocidadeAtual * dt));
+    let ny = Math.max(24, Math.min(MAPA.altura - 24, estado.jogador.y + dy * estado.jogador.velocidadeAtual * dt));
 
     let escondido = false;
     for (const r of ROCHAS) {
@@ -190,7 +196,7 @@ export function atualizarFase1(estado, input, dt) {
         nx = r.x + ((nx - r.x) / distR) * minDist;
         ny = r.y + ((ny - r.y) / distR) * minDist;
       }
-      if (distR <= minDist + 16) escondido = true;
+      if (distR <= minDist + 18) escondido = true;
     }
 
     estado.jogador.x = nx;
@@ -206,7 +212,7 @@ export function atualizarFase1(estado, input, dt) {
       if (dist < raioEfetivo && !noCanteiro) {
         if (n.estadoIA === "PATRULHA") {
           n.estadoIA = "ALERTA";
-          n.timerAlerta = 0.45;
+          n.timerAlerta = 0.5;
           estado.eventoSom = "alerta";
         } else if (n.estadoIA === "ALERTA") {
           n.timerAlerta -= dt;
@@ -219,10 +225,15 @@ export function atualizarFase1(estado, input, dt) {
       if (n.estadoIA === "PERSEGUICAO") {
         const vx = (estado.jogador.x - n.x) / Math.max(1, dist);
         const vy = (estado.jogador.y - n.y) / Math.max(1, dist);
-        n.x += vx * 105 * dt;
-        n.y += vy * 105 * dt;
+        n.x += vx * 98 * dt;
+        n.y += vy * 98 * dt;
+        if (vx !== 0) n.olhandoPara = vx > 0 ? 1 : -1;
       } else if (n.estadoIA === "PATRULHA") {
-        if (Math.abs(n.x - n.baseX) > 2) n.x += Math.sign(n.baseX - n.x) * 65 * dt;
+        if (Math.abs(n.x - n.baseX) > 2) {
+          const dirX = Math.sign(n.baseX - n.x);
+          n.x += dirX * 60 * dt;
+          n.olhandoPara = dirX;
+        }
         n.y += n.vy * dt;
         if (n.y <= n.minY || n.y >= n.maxY) {
           n.vy *= -1;
@@ -230,7 +241,7 @@ export function atualizarFase1(estado, input, dt) {
         }
       }
 
-      if (Math.hypot(estado.jogador.x - n.x, estado.jogador.y - n.y) < estado.jogador.raio + n.raio - 2) {
+      if (Math.hypot(estado.jogador.x - n.x, estado.jogador.y - n.y) < estado.jogador.raio + n.raio - 6) {
         estado.jogador.vivo = false;
         estado.status = "AVALIACAO_FINAL";
         estado.avaliacao = avaliarFaseArca(estado);
@@ -239,7 +250,7 @@ export function atualizarFase1(estado, input, dt) {
       }
     }
 
-    // Coleta nos 3 bosques, betume e entrega no canteiro
+    // Coleta nos 3 bosques, poco de betume e entrega no canteiro
     estado.cooldownColeta = Math.max(0, estado.cooldownColeta - dt);
     if (estado.cooldownColeta <= 0) {
       for (const b of MAPA.bosques) {
