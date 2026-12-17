@@ -51,7 +51,6 @@ export function avaliarConstrucao(arca) {
 }
 
 export function calcularInfiltracao(arca, intensidadeDiluvio, dt) {
-  // Juntas sem betume viram leak points
   const falhaVedacao = Math.max(0, 1 - arca.nivelBetume);
   const taxaBase = falhaVedacao * intensidadeDiluvio * 0.14;
   return taxaBase * dt;
@@ -60,7 +59,8 @@ export function calcularInfiltracao(arca, intensidadeDiluvio, dt) {
 export function calcularFlutuabilidade(arca) {
   const volume = arca.comprimento * arca.largura * arca.altura;
   const empuxoMaximo = volume * 0.0012;
-  const massaEstrutura = volume * 0.00052 * (0.4 + 0.6 * (arca.etapasConcluidas / CONSTANTES_ARCA.TOTAL_ETAPAS));
+  const massaEstrutura =
+    volume * 0.00052 * (0.4 + 0.6 * (arca.etapasConcluidas / CONSTANTES_ARCA.TOTAL_ETAPAS));
   const massaAgua = arca.aguaInfiltrada * empuxoMaximo * 0.95;
   const massaTotal = massaEstrutura + massaAgua;
   const margemFlutuacao = empuxoMaximo - massaTotal;
@@ -74,7 +74,6 @@ export function calcularFlutuabilidade(arca) {
 }
 
 export function calcularEstabilidade(arca, tempoDiluvio) {
-  // Proporcao ideal 300:50:30 (razao largura/altura = 1.66)
   const razaoLargAlt = arca.largura / Math.max(1, arca.altura);
   const desvioProporcao = Math.abs(razaoLargAlt - 50 / 30);
   const amplitudeOnda = 6 + desvioProporcao * 18 + arca.aguaInfiltrada * 28;
@@ -82,6 +81,41 @@ export function calcularEstabilidade(arca, tempoDiluvio) {
   const emborcou = Math.abs(inclinacao) >= 36;
 
   return { inclinacao, emborcou };
+}
+
+export function gerarBoletimEngenharia(estado) {
+  const build = avaliarConstrucao(estado.arca);
+  const flut = calcularFlutuabilidade(estado.arca);
+  const est = calcularEstabilidade(estado.arca, estado.diluvio.tempoDecorrido);
+  const betumePct = Math.round(estado.arca.nivelBetume * 100);
+
+  return [
+    {
+      label: "Dimensoes (300x50x30)",
+      ok: build.dimensoesValidas,
+      detalhe: `${estado.arca.comprimento}x${estado.arca.largura}x${estado.arca.altura}`,
+    },
+    {
+      label: "Estrutura (20 etapas)",
+      ok: build.obraConcluida,
+      detalhe: `${estado.arca.etapasConcluidas}/${CONSTANTES_ARCA.TOTAL_ETAPAS}`,
+    },
+    {
+      label: "Madeira de Gofer",
+      ok: build.materialValido,
+      detalhe: (MATERIAIS[estado.arca.tipoMadeira] || MATERIAIS.pinho).nome,
+    },
+    {
+      label: "Vedacao com Betume",
+      ok: betumePct >= 70 && !flut.afundou,
+      detalhe: `${betumePct}% (agua ${(estado.arca.aguaInfiltrada * 100).toFixed(0)}%)`,
+    },
+    {
+      label: "Empuxo e Estabilidade",
+      ok: !flut.afundou && !est.emborcou,
+      detalhe: `${est.inclinacao.toFixed(1)} deg`,
+    },
+  ];
 }
 
 export function avaliarFaseArca(estado) {
@@ -140,6 +174,6 @@ export function avaliarFaseArca(estado) {
   return {
     codigo: "FASE_VITORIA",
     vitoria: true,
-    mensagem: "FASE_VITORIA! A Arca (300x50x30 em Madeira de Gofer, bem vedada com betume) resistiu com sucesso ao Diluvio!",
+    mensagem: "FASE_VITORIA! A Arca (300x50x30 em Madeira de Gofer, bem vedada) resistiu ao Diluvio!",
   };
 }
