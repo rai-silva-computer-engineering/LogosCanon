@@ -6,7 +6,6 @@ import {
 } from "../engine/fisicaArca.js";
 import {
   MAPA,
-  ROCHAS,
   criarEstadoInicial,
   iniciarConstrucao,
   atualizarFase1,
@@ -18,6 +17,25 @@ import {
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+// Carregamento das 5 artes reais da pasta assets/
+function carregarImagem(src) {
+  const img = new Image();
+  img.pronta = false;
+  img.onload = () => {
+    img.pronta = true;
+  };
+  img.src = src;
+  return img;
+}
+
+const SPRITES = {
+  mapaVale: carregarImagem("./assets/mapa-vale.jpg"),
+  noe: carregarImagem("./assets/noe.png"),
+  nefilim: carregarImagem("./assets/nefilim.png"),
+  arcaCanteiro: carregarImagem("./assets/arca-canteiro.png"),
+  arcaDiluvio: carregarImagem("./assets/arca-diluvio.png"),
+};
 
 const els = {
   statusBadge: document.getElementById("statusBadge"),
@@ -146,7 +164,7 @@ els.btnStart.addEventListener("click", () => {
   iniciarConstrucao(estado);
   els.briefingOverlay.classList.add("hidden");
   els.verdictText.textContent =
-    "Obra iniciada. Sem cola: escolha o bosque certo, sele por dentro e por fora e preencha o projeto segundo Genesis 6:14-16.";
+    "Etapa 1 (Coleta): escolha o bosque certo, traga madeira e betume ao canteiro e depois preencha o projeto segundo Genesis 6:14-16.";
 });
 
 els.btnSom.addEventListener("click", () => {
@@ -203,306 +221,261 @@ window.addEventListener("keyup", (e) => {
 
 document.querySelectorAll(".pad-btn").forEach((btn) => {
   const dir = btn.dataset.dir;
-  const start = (e) => { e.preventDefault(); input[dir] = true; };
-  const stop = (e) => { e.preventDefault(); input[dir] = false; };
+  const start = (e) => {
+    e.preventDefault();
+    btn.setPointerCapture?.(e.pointerId);
+    input[dir] = true;
+  };
+  const stop = (e) => {
+    e.preventDefault();
+    input[dir] = false;
+  };
   btn.addEventListener("pointerdown", start);
   btn.addEventListener("pointerup", stop);
-  btn.addEventListener("pointerleave", stop);
   btn.addEventListener("pointercancel", stop);
 });
 
-function desenharArvore(x, y, corCopa) {
-  ctx.fillStyle = "#5c3a21";
-  ctx.fillRect(x - 2.5, y + 2, 5, 11);
-  ctx.fillStyle = corCopa;
+function desenharEtiquetaMapa(texto, x, y) {
+  ctx.font = "bold 11px system-ui";
+  const w = ctx.measureText(texto).width + 14;
+  ctx.fillStyle = "rgba(24, 18, 14, 0.78)";
   ctx.beginPath();
-  ctx.moveTo(x, y - 18);
-  ctx.lineTo(x - 11, y + 5);
-  ctx.lineTo(x + 11, y + 5);
-  ctx.closePath();
+  ctx.roundRect(x, y, w, 20, 6);
   ctx.fill();
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+  ctx.stroke();
+  ctx.fillStyle = "#fef3c7";
+  ctx.fillText(texto, x + 7, y + 14);
+}
+
+function desenharHUDCanvas() {
+  const etapaConcluida = estado.arca.etapasConcluidas >= CONSTANTES_ARCA.TOTAL_ETAPAS;
+  const betumeOk = estado.arca.betumeInterno >= 0.7 && estado.arca.betumeExterno >= 0.7;
+
+  // Barra compacta no topo do Canvas
+  ctx.fillStyle = "rgba(20, 16, 13, 0.76)";
+  ctx.fillRect(0, 0, MAPA.largura, 32);
+  ctx.fillStyle = "#fef3c7";
+  ctx.font = "bold 12px system-ui";
+  ctx.fillText(
+    `Tempo: ${estado.tempoRestante.toFixed(0)}s   |   Arca: ${estado.arca.etapasConcluidas}/20   |   Betume Int: ${Math.round(
+      estado.arca.betumeInterno * 100
+    )}% • Ext: ${Math.round(estado.arca.betumeExterno * 100)}%`,
+    14,
+    20
+  );
+
+  // Aviso claro de transicao de etapa quando o material for reunido
+  if (estado.status === "CONSTRUCAO" && etapaConcluida && betumeOk) {
+    ctx.fillStyle = "rgba(21, 128, 61, 0.92)";
+    ctx.beginPath();
+    ctx.roundRect(140, 40, 520, 30, 8);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px system-ui";
+    ctx.fillText(
+      "Material completo! Preencha o Projeto da Arca ao lado e clique em Enfrentar Diluvio ->",
+      158,
+      59
+    );
+  }
 }
 
 function desenharConstrucao(agoraSec) {
-  const gradSolo = ctx.createLinearGradient(0, 0, MAPA.largura, MAPA.altura);
-  gradSolo.addColorStop(0, "#8d7b56");
-  gradSolo.addColorStop(0.55, "#b39567");
-  gradSolo.addColorStop(1, "#9a7d52");
-  ctx.fillStyle = gradSolo;
-  ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
+  // Fundo real ilustrado do vale (assets/mapa-vale.jpg)
+  if (SPRITES.mapaVale.pronta) {
+    ctx.drawImage(SPRITES.mapaVale, 0, 0, MAPA.largura, MAPA.altura);
+  } else {
+    ctx.fillStyle = "#a3875c";
+    ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
+  }
 
-  // Trilhas naturais
-  ctx.strokeStyle = "rgba(218, 193, 148, 0.55)";
-  ctx.lineWidth = 32;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(155, 145);
-  ctx.quadraticCurveTo(360, 185, 575, 225);
-  ctx.moveTo(155, 365);
-  ctx.quadraticCurveTo(360, 305, 575, 240);
-  ctx.stroke();
-  ctx.lineWidth = 1;
-
-  // 3 Bosques (sem cola)
+  // Etiquetas discretas dos 3 bosques e poco de betume
   for (const b of MAPA.bosques) {
-    ctx.fillStyle = "rgba(42, 65, 32, 0.45)";
-    ctx.beginPath();
-    ctx.roundRect(b.x, b.y, b.w, b.h, 10);
-    ctx.fill();
-    desenharArvore(b.x + 28, b.y + 42, b.cor);
-    desenharArvore(b.x + 62, b.y + 46, b.cor);
-    desenharArvore(b.x + 132, b.y + 44, b.cor);
-
-    ctx.fillStyle = "#fef9c3";
-    ctx.font = "bold 11px system-ui";
-    ctx.fillText(b.nome.toUpperCase(), b.x + 12, b.y + 18);
+    desenharEtiquetaMapa(b.nome.toUpperCase(), b.x + 6, b.y + 6);
   }
+  desenharEtiquetaMapa("POCO DE BETUME", MAPA.betume.x + 48, MAPA.betume.y + 4);
 
-  // Poco natural de Betume
-  ctx.fillStyle = "#3f3328";
-  ctx.beginPath();
-  ctx.ellipse(104, 372, 72, 48, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#171412";
-  ctx.beginPath();
-  ctx.ellipse(104, 372, 58, 36, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  for (let i = 0; i < 4; i++) {
-    const bx = 76 + i * 18;
-    const by = 365 + (i % 2) * 14;
-    const r = 3 + Math.abs(Math.sin(agoraSec * 2 + i)) * 3;
-    ctx.strokeStyle = "rgba(217, 119, 6, 0.55)";
-    ctx.beginPath();
-    ctx.arc(bx, by, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.fillStyle = "#fde68a";
-  ctx.font = "bold 11px system-ui";
-  ctx.fillText("POCO DE BETUME", 52, 326);
-
-  // Canteiro da Arca
-  ctx.fillStyle = "rgba(82, 57, 36, 0.35)";
-  ctx.beginPath();
-  ctx.roundRect(MAPA.canteiro.x, MAPA.canteiro.y, MAPA.canteiro.w, MAPA.canteiro.h, 12);
-  ctx.fill();
-
-  const x0 = MAPA.canteiro.x + 20;
-  const y0 = MAPA.canteiro.y + 52;
-  const wArca = 180;
-  const hArca = 112;
+  // Arca real no canteiro (assets/arca-canteiro.png) revelando conforme as 20 etapas
   const etapas = estado.arca.etapasConcluidas;
+  const cx = MAPA.canteiro.x + 28;
+  const cy = MAPA.canteiro.y + 18;
+  const cw = 252;
+  const ch = 188;
 
-  ctx.strokeStyle = "rgba(254, 243, 199, 0.65)";
-  ctx.setLineDash([6, 4]);
-  ctx.strokeRect(x0, y0, wArca, hArca);
-  ctx.setLineDash([]);
+  if (etapas > 0 && SPRITES.arcaCanteiro.pronta) {
+    const frac = Math.min(1, etapas / CONSTANTES_ARCA.TOTAL_ETAPAS);
+    const clipH = ch * frac;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx, cy + (ch - clipH), cw, clipH);
+    ctx.clip();
+    ctx.drawImage(SPRITES.arcaCanteiro, cx, cy, cw, ch);
 
-  if (etapas > 0) {
-    const costelas = Math.min(10, etapas);
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(x0 + 6, y0 + hArca / 2 - 4, wArca - 12, 8);
-    for (let i = 0; i < costelas; i++) {
-      const cx = x0 + 12 + i * ((wArca - 24) / 9);
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(cx - 3, y0 + 6, 6, hArca - 12);
+    const vedacao = calcularNivelVedacaoEfetiva(estado.arca);
+    if (vedacao > 0.05) {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = `rgba(20, 14, 10, ${vedacao * 0.28})`;
+      ctx.fillRect(cx, cy, cw, ch);
     }
+    ctx.restore();
   }
+  desenharEtiquetaMapa(`CANTEIRO (${etapas}/20)`, MAPA.canteiro.x + 76, MAPA.canteiro.y + 194);
 
-  if (etapas > 10) {
-    const progCasco = (etapas - 10) / 10;
-    ctx.fillStyle = "#a16207";
-    ctx.fillRect(x0 + 4, y0 + 6, (wArca - 8) * progCasco, hArca - 12);
-  }
-
-  const vedacao = calcularNivelVedacaoEfetiva(estado.arca);
-  if (vedacao > 0) {
-    ctx.fillStyle = `rgba(24, 18, 14, ${vedacao * 0.52})`;
-    ctx.fillRect(x0 + 4, y0 + 6, wArca - 8, hArca - 12);
-  }
-
-  ctx.fillStyle = "#fef3c7";
-  ctx.font = "bold 12px system-ui";
-  ctx.fillText(`CANTEIRO DA ARCA (${etapas}/20)`, MAPA.canteiro.x + 22, MAPA.canteiro.y + 30);
-  ctx.font = "11px system-ui";
-  ctx.fillText(
-    `Int: ${Math.round(estado.arca.betumeInterno * 100)}% • Ext: ${Math.round(estado.arca.betumeExterno * 100)}%`,
-    MAPA.canteiro.x + 22,
-    MAPA.canteiro.y + 188
-  );
-
-  // Rochas
-  for (const r of ROCHAS) {
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    ctx.beginPath();
-    ctx.ellipse(r.x + 4, r.y + r.raio * 0.65, r.raio * 1.05, r.raio * 0.45, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#6b635b";
-    ctx.beginPath();
-    ctx.arc(r.x, r.y, r.raio, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#877d73";
-    ctx.beginPath();
-    ctx.arc(r.x - 5, r.y - 5, r.raio * 0.55, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
+  // Marcador de destino do clique/toque
   if (estado.destinoToque) {
-    ctx.strokeStyle = "rgba(254, 243, 199, 0.7)";
+    ctx.strokeStyle = "rgba(254, 243, 199, 0.85)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(estado.destinoToque.x, estado.destinoToque.y, 8, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.lineWidth = 1;
   }
 
-  // Nefilim (anel discreto no solo, sem laser)
+  // Nefilim (sprite real assets/nefilim.png + anel discreto no solo)
   for (const n of estado.nefilins) {
     ctx.beginPath();
-    ctx.arc(n.x, n.y + 6, n.raioPercepcao, 0, Math.PI * 2);
+    ctx.arc(n.x, n.y + 18, n.raioPercepcao, 0, Math.PI * 2);
     ctx.strokeStyle =
       n.estadoIA === "PERSEGUICAO"
-        ? "rgba(220, 38, 38, 0.48)"
+        ? "rgba(220, 38, 38, 0.55)"
         : n.estadoIA === "ALERTA"
-        ? "rgba(245, 158, 11, 0.42)"
-        : "rgba(68, 52, 38, 0.28)";
+        ? "rgba(245, 158, 11, 0.5)"
+        : "rgba(41, 29, 20, 0.32)";
     ctx.setLineDash([5, 5]);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(n.x, n.y + 18, 17, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(n.x, n.y + 24, 24, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#573b26";
-    ctx.beginPath();
-    ctx.roundRect(n.x - 13, n.y - 8, 26, 24, 7);
-    ctx.fill();
-
-    ctx.fillStyle = "#c68b59";
-    ctx.beginPath();
-    ctx.arc(n.x, n.y - 14, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#291d16";
-    ctx.fillRect(n.x - 6, n.y - 11, 12, 6);
-
-    ctx.strokeStyle = "#451a03";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(n.x + 12, n.y + 2);
-    ctx.lineTo(n.x + 22, n.y + 14);
-    ctx.stroke();
-    ctx.lineWidth = 1;
+    const passoN = Math.sin(agoraSec * 6 + n.baseX) * 2.5;
+    if (SPRITES.nefilim.pronta) {
+      ctx.save();
+      ctx.translate(n.x, n.y - 8 + passoN);
+      ctx.scale(n.olhandoPara, 1);
+      ctx.drawImage(SPRITES.nefilim, -40, -42, 80, 80);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#573b26";
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (n.estadoIA !== "PATRULHA") {
       ctx.fillStyle = n.estadoIA === "PERSEGUICAO" ? "#ef4444" : "#fbbf24";
-      ctx.font = "bold 16px system-ui";
-      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 4, n.y - 28);
+      ctx.font = "bold 20px system-ui";
+      ctx.fillText(n.estadoIA === "PERSEGUICAO" ? "!" : "?", n.x - 5, n.y - 46);
     }
   }
 
-  // Noe
+  // Noe (sprite real assets/noe.png)
   const j = estado.jogador;
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  const passoJ = j.emMovimento ? Math.sin(agoraSec * 12) * 2.8 : 0;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
   ctx.beginPath();
-  ctx.ellipse(j.x, j.y + 13, 11, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(j.x, j.y + 18, 16, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = j.escondido ? "#cbd5e1" : "#e7dec8";
-  ctx.beginPath();
-  ctx.roundRect(j.x - 8, j.y - 4, 16, 16, 5);
-  ctx.fill();
-  ctx.fillStyle = "#78350f";
-  ctx.fillRect(j.x - 8, j.y + 4, 16, 3);
-
-  ctx.fillStyle = "#d6a47c";
-  ctx.beginPath();
-  ctx.arc(j.x, j.y - 10, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#d1d5db";
-  ctx.fillRect(j.x - 4.5, j.y - 7, 9, 4.5);
-
-  if (j.qtdMadeira > 0) {
-    ctx.fillStyle = "#7c2d12";
-    ctx.fillRect(j.x - 13, j.y - 3, 26, 5);
-  }
-  if (j.qtdBetume > 0) {
-    ctx.fillStyle = "#1c1917";
+  if (SPRITES.noe.pronta) {
+    ctx.save();
+    ctx.translate(j.x, j.y - 6 + passoJ);
+    ctx.scale(j.olhandoPara, 1);
+    if (j.escondido) ctx.globalAlpha = 0.72;
+    ctx.drawImage(SPRITES.noe, -28, -30, 56, 56);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#e7dec8";
     ctx.beginPath();
-    ctx.arc(j.x + j.olhandoPara * 10, j.y + 5, 4.5, 0, Math.PI * 2);
+    ctx.arc(j.x, j.y, 13, 0, Math.PI * 2);
     ctx.fill();
   }
 
+  // Badge compacto de carga acima de Noe
+  if (j.qtdMadeira > 0 || j.qtdBetume > 0) {
+    const label = j.qtdMadeira > 0 ? `${j.qtdMadeira}x ${j.tipoMadeiraCarregada}` : `${j.qtdBetume}x betume`;
+    desenharEtiquetaMapa(label, j.x - 32, j.y - 54);
+  }
+
+  // Clima escurecendo conforme o tempo cai
   const progressoClima = 1 - estado.tempoRestante / CONSTANTES_ARCA.TEMPO_INICIAL;
   if (progressoClima > 0.35) {
-    ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.42, (progressoClima - 0.35) * 0.65)})`;
+    ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.4, (progressoClima - 0.35) * 0.65)})`;
     ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
   }
+
+  desenharHUDCanvas();
 }
 
 function desenharDiluvio() {
   const t = estado.diluvio.tempoDecorrido;
   const relampago = Math.sin(t * 9) > 0.97 ? 0.25 : 0;
 
-  ctx.fillStyle = relampago > 0 ? "#1e3a5f" : "#0b192c";
+  const gradCeu = ctx.createLinearGradient(0, 0, 0, MAPA.altura);
+  gradCeu.addColorStop(0, relampago > 0 ? "#244369" : "#0a1626");
+  gradCeu.addColorStop(1, "#16304c");
+  ctx.fillStyle = gradCeu;
   ctx.fillRect(0, 0, MAPA.largura, MAPA.altura);
 
+  // Chuva inclinada
   ctx.strokeStyle = "rgba(186, 230, 253, 0.38)";
-  for (let i = 0; i < 80; i++) {
-    const rx = (i * 73 + t * 280) % MAPA.largura;
-    const ry = (i * 41 + t * 460) % MAPA.altura;
+  for (let i = 0; i < 85; i++) {
+    const rx = (i * 73 + t * 290) % MAPA.largura;
+    const ry = (i * 41 + t * 470) % MAPA.altura;
     ctx.beginPath();
     ctx.moveTo(rx, ry);
     ctx.lineTo(rx - 7, ry + 18);
     ctx.stroke();
   }
 
-  ctx.fillStyle = "rgba(3, 105, 161, 0.55)";
+  // Onda traseira
+  ctx.fillStyle = "rgba(3, 105, 161, 0.58)";
   ctx.beginPath();
   ctx.moveTo(0, MAPA.altura);
   for (let x = 0; x <= MAPA.largura; x += 20) {
-    ctx.lineTo(x, 255 + Math.sin(x * 0.018 - t * 2.4) * 12);
+    ctx.lineTo(x, 265 + Math.sin(x * 0.018 - t * 2.4) * 12);
   }
   ctx.lineTo(MAPA.largura, MAPA.altura);
   ctx.closePath();
   ctx.fill();
 
+  // Arca real em perfil (assets/arca-diluvio.png)
   const vedacao = calcularNivelVedacaoEfetiva(estado.arca);
-  const arcaY = 236 + Math.sin(t * 2.5) * 10 + estado.arca.aguaInfiltrada * 95;
+  const arcaY = 232 + Math.sin(t * 2.5) * 10 + estado.arca.aguaInfiltrada * 95;
 
   ctx.save();
   ctx.translate(400, arcaY);
   ctx.rotate((estado.arca.inclinacao * Math.PI) / 180);
 
-  ctx.fillStyle = vedacao >= 0.7 ? "#57361d" : "#92400e";
-  ctx.fillRect(-138, -32, 276, 68);
-  ctx.fillStyle = "#78350f";
-  ctx.fillRect(-118, -56, 236, 26);
-
-  if (estado.arca.aguaInfiltrada > 0.02) {
-    const hAgua = Math.min(64, estado.arca.aguaInfiltrada * 85);
-    ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
-    ctx.fillRect(-134, 34 - hAgua, 268, hAgua);
+  if (SPRITES.arcaDiluvio.pronta) {
+    ctx.drawImage(SPRITES.arcaDiluvio, -185, -104, 370, 208);
+  } else {
+    ctx.fillStyle = "#57361d";
+    ctx.fillRect(-140, -35, 280, 70);
   }
 
+  // Pontos de infiltracao (leak points) pulsando se faltar betume
   const qtdFuros = Math.max(0, Math.round((1 - vedacao) * 6));
   for (let i = 0; i < qtdFuros; i++) {
-    const lx = -105 + i * 42;
+    const lx = -115 + i * 46;
     const pulso = 4 + Math.abs(Math.sin(t * 8 + i)) * 4;
     ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
     ctx.beginPath();
-    ctx.arc(lx, 18, pulso, 0, Math.PI * 2);
+    ctx.arc(lx, 36, pulso, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  ctx.strokeStyle = "#fde68a";
-  ctx.strokeRect(-138, -32, 276, 68);
   ctx.restore();
 
-  ctx.fillStyle = "rgba(2, 132, 199, 0.72)";
+  // Onda frontal
+  ctx.fillStyle = "rgba(2, 132, 199, 0.74)";
   ctx.beginPath();
   ctx.moveTo(0, MAPA.altura);
   for (let x = 0; x <= MAPA.largura; x += 20) {
-    ctx.lineTo(x, 272 + Math.sin(x * 0.022 + t * 3.6) * 14);
+    ctx.lineTo(x, 284 + Math.sin(x * 0.022 + t * 3.6) * 14);
   }
   ctx.lineTo(MAPA.largura, MAPA.altura);
   ctx.closePath();
