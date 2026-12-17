@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1c1917" />
-  <title>Logos Canon — Fase 1: A Arca de Noé</title>
+  <title>Logos Canon — Fase 1: O Dilúvio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -12,11 +12,11 @@
   <header class="topbar">
     <div>
       <h1>Logos Canon</h1>
-      <p class="subtitle">Fase 1 • O Desafio de Gôfer (Simulação 2D Natural)</p>
+      <p class="subtitle">Fase 1 • O Dilúvio (Física, Cálculo e Obediência Bíblica)</p>
     </div>
     <div class="top-right">
       <button type="button" id="btnSom" class="btn-icon" title="Ativar/Desativar som">Som: ON</button>
-      <div class="status-badge" id="statusBadge">PREPARAÇÃO</div>
+      <div class="status-badge" id="statusBadge">CHAMADO</div>
     </div>
   </header>
 
@@ -27,18 +27,18 @@
 
         <div class="briefing-overlay" id="briefingOverlay">
           <div class="briefing-card">
-            <span class="briefing-tag">FASE 1 • INSTRUÇÃO DA OBRA</span>
-            <h2>Construa a Arca de Noé</h2>
+            <span class="briefing-tag">FASE 1 • GÊNESIS 6:14–16</span>
+            <h2>O Chamado de Noé</h2>
             <p>
-              Antes que o Dilúvio comece, reúna <strong>Madeira de Gôfer</strong> e <strong>Betume</strong> no vale, evitando os Nefilim que patrulham as trilhas.
+              O Dilúvio virá sobre a terra. Deus entregou a Noé as coordenadas exatas da Arca — mas aqui <strong>não há cola na tela</strong>.
             </p>
             <ul class="briefing-rules">
-              <li><strong>Dimensões exatas:</strong> 300 × 50 × 30 côvados</li>
-              <li><strong>Material obrigatório:</strong> Madeira de Gôfer (20 etapas)</li>
-              <li><strong>Vedação:</strong> aplique betume para impedir pontos de infiltração</li>
-              <li><strong>Tática:</strong> quanto maior a carga, menor a velocidade; use as rochas e o botão <em>Largar Carga</em> se precisar fugir</li>
+              <li><strong>Etapa 1 (Coleta):</strong> atravesse o vale hostil, escolha a madeira correta entre os bosques e colete betume.</li>
+              <li><strong>Etapa 2 (Projeto):</strong> preencha todas as medidas e detalhes arquitetônicos segundo <strong>Gênesis 6:14–16</strong> e aplique o betume corretamente.</li>
+              <li><strong>Retrabalho:</strong> corrigir erros no canteiro consome tempo real do cronômetro.</li>
+              <li><strong>Julgamento:</strong> qualquer desvio físico ou de obediência levará ao naufrágio.</li>
             </ul>
-            <button type="button" id="btnStart" class="btn primary large">Começar Construção</button>
+            <button type="button" id="btnStart" class="btn primary large">Aceitar o Chamado</button>
           </div>
         </div>
       </div>
@@ -54,61 +54,77 @@
         </div>
         <div class="quick-actions">
           <button type="button" id="btnLargar" class="btn warn">Largar Carga</button>
-          <button type="button" id="btnDiluvio" class="btn primary">Iniciar Dilúvio</button>
-          <button type="button" id="btnAutoBuild" class="btn secondary">Completar Obra (Teste)</button>
+          <button type="button" id="btnRefazer" class="btn secondary">Refazer Obra (-25s)</button>
+          <button type="button" id="btnDiluvio" class="btn primary">Enfrentar Dilúvio</button>
           <button type="button" id="btnReset" class="btn ghost">Reiniciar</button>
         </div>
       </div>
 
       <p class="hint">
-        <strong>Toque direto no mapa</strong> (no celular ou PC), use <strong>WASD / Setas</strong> ou os botões acima. Esconda-se atrás das <strong>rochas</strong> para quebrar a linha de visão dos Nefilim.
+        <strong>Toque no mapa</strong>, use <strong>WASD / Setas</strong> ou o D-Pad. Escolha o bosque certo, evite os Nefilim usando as <strong>rochas</strong> e sele a Arca no canteiro.
       </p>
     </section>
 
     <aside class="panel">
       <div class="card">
-        <h2>Telemetria da Fase</h2>
+        <h2>Telemetria da Obra</h2>
         <div class="metrics">
-          <div class="metric"><span>Tempo restante</span><strong id="mTempo">420.0 s</strong></div>
+          <div class="metric"><span>Tempo até o Dilúvio</span><strong id="mTempo">420.0 s</strong></div>
           <div class="metric"><span>Etapas da Arca</span><strong id="mEtapas">0 / 20</strong></div>
-          <div class="metric"><span>Betume (vedação)</span><strong id="mBetume">0%</strong></div>
-          <div class="metric"><span>Carga (Mad / Bet)</span><strong id="mCarga">0 / 0</strong></div>
+          <div class="metric"><span>Betume (Interno)</span><strong id="mBetumeInt">0%</strong></div>
+          <div class="metric"><span>Betume (Externo)</span><strong id="mBetumeExt">0%</strong></div>
+          <div class="metric"><span>Carga atual</span><strong id="mCarga">Vazio</strong></div>
           <div class="metric"><span>Peso / Velocidade</span><strong id="mPesoVel">0 kg • 185</strong></div>
           <div class="metric"><span>Empuxo / Massa</span><strong id="mEmpuxo">—</strong></div>
-          <div class="metric"><span>Água infiltrada</span><strong id="mInfiltracao">0.0%</strong></div>
-          <div class="metric"><span>Inclinação</span><strong id="mInclinacao">0.0°</strong></div>
+          <div class="metric"><span>Água / Inclinação</span><strong id="mAguaInc">0.0% • 0.0°</strong></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Parâmetros de Engenharia</h2>
+        <h2>Projeto da Arca (Gênesis 6:14–16)</h2>
         <div class="form-grid">
           <label>
             Comprimento (côvados)
-            <input type="number" id="inComp" value="300" min="50" max="500" />
+            <input type="number" id="inComp" value="" placeholder="?" min="1" max="1000" />
           </label>
           <label>
             Largura (côvados)
-            <input type="number" id="inLarg" value="50" min="10" max="200" />
+            <input type="number" id="inLarg" value="" placeholder="?" min="1" max="500" />
           </label>
           <label>
             Altura (côvados)
-            <input type="number" id="inAlt" value="30" min="10" max="100" />
+            <input type="number" id="inAlt" value="" placeholder="?" min="1" max="500" />
           </label>
           <label>
-            Madeira escolhida
-            <select id="inMadeira">
-              <option value="gofer" selected>Madeira de Gôfer (Oficial)</option>
-              <option value="pinho">Pinho (Teste de falha)</option>
-              <option value="cedro">Cedro (Teste de falha)</option>
+            Pavimentos (andares)
+            <input type="number" id="inPavimentos" value="" placeholder="?" min="1" max="10" />
+          </label>
+          <label>
+            Abertura superior (côvados)
+            <input type="number" id="inAbertura" value="" placeholder="?" min="0" max="50" />
+          </label>
+          <label>
+            Posição da porta
+            <select id="inPorta">
+              <option value="">Selecione...</option>
+              <option value="topo">No teto (superior)</option>
+              <option value="lateral">Na lateral (lado)</option>
+              <option value="proa">Na frente (proa)</option>
+            </select>
+          </label>
+          <label class="full-span">
+            Aplicar betume entregue em:
+            <select id="inCamadaBetume">
+              <option value="interno">Camada interna (por dentro)</option>
+              <option value="externo">Camada externa (por fora)</option>
             </select>
           </label>
         </div>
       </div>
 
       <div class="card verdict-card" id="verdictBox">
-        <h2>Boletim Técnico do Motor</h2>
-        <p id="verdictText">Revise os parâmetros e clique em Começar Construção.</p>
+        <h2>Julgamento e Diagnóstico</h2>
+        <p id="verdictText">Aceite o chamado, colete a madeira correta e preencha o projeto segundo Gênesis 6:14–16.</p>
         <ul class="boletim-list" id="boletimList"></ul>
       </div>
     </aside>
