@@ -4,21 +4,26 @@ import {
   calcularInfiltracao,
   calcularFlutuabilidade,
   calcularEstabilidade,
+  avaliarConstrucao,
   avaliarFaseArca,
 } from "../engine/fisicaArca.js";
 
 export const MAPA = Object.freeze({
   largura: 800,
   altura: 460,
-  floresta: { x: 26, y: 34, w: 170, h: 150 },
-  betume: { x: 30, y: 280, w: 165, h: 140 },
-  canteiro: { x: 545, y: 120, w: 225, h: 215 },
+  bosques: [
+    { id: "cedro", nome: "Bosque de Cedro", x: 24, y: 26, w: 155, h: 74, cor: "#365314" },
+    { id: "gofer", nome: "Bosque de Gofer", x: 24, y: 112, w: 155, h: 74, cor: "#2d5a27" },
+    { id: "pinho", nome: "Bosque de Pinho", x: 24, y: 198, w: 155, h: 74, cor: "#3f6212" },
+  ],
+  betume: { x: 26, y: 312, w: 155, h: 120 },
+  canteiro: { x: 550, y: 120, w: 220, h: 215 },
 });
 
 export const ROCHAS = Object.freeze([
-  { x: 265, y: 235, raio: 24 },
-  { x: 470, y: 125, raio: 22 },
-  { x: 455, y: 350, raio: 24 },
+  { x: 255, y: 235, raio: 23 },
+  { x: 472, y: 120, raio: 22 },
+  { x: 458, y: 350, raio: 23 },
 ]);
 
 export function criarEstadoInicial(config = {}) {
@@ -31,11 +36,12 @@ export function criarEstadoInicial(config = {}) {
     eventoSom: null,
     destinoToque: null,
     jogador: {
-      x: 505,
+      x: 510,
       y: 235,
       raio: 13,
       olhandoPara: -1,
       qtdMadeira: 0,
+      tipoMadeiraCarregada: null,
       qtdBetume: 0,
       pesoTotal,
       velocidadeAtual,
@@ -45,36 +51,41 @@ export function criarEstadoInicial(config = {}) {
     nefilins: [
       {
         x: 325,
-        y: 95,
+        y: 90,
         baseX: 325,
-        minY: 65,
-        maxY: 395,
-        vy: 76,
+        minY: 60,
+        maxY: 400,
+        vy: 74,
         raio: 18,
-        raioPercepcao: 92,
-        estadoIA: "PATRULHA", // PATRULHA | ALERTA | PERSEGUICAO
+        raioPercepcao: 90,
+        estadoIA: "PATRULHA",
         timerAlerta: 0,
       },
       {
-        x: 415,
-        y: 365,
-        baseX: 415,
-        minY: 65,
-        maxY: 395,
-        vy: -88,
+        x: 418,
+        y: 370,
+        baseX: 418,
+        minY: 60,
+        maxY: 400,
+        vy: -86,
         raio: 18,
-        raioPercepcao: 92,
+        raioPercepcao: 90,
         estadoIA: "PATRULHA",
         timerAlerta: 0,
       },
     ],
     arca: {
-      comprimento: Number(config.comprimento ?? CONSTANTES_ARCA.COMPRIMENTO_EXATO),
-      largura: Number(config.largura ?? CONSTANTES_ARCA.LARGURA_EXATA),
-      altura: Number(config.altura ?? CONSTANTES_ARCA.ALTURA_EXATA),
-      tipoMadeira: config.tipoMadeira ?? "gofer",
+      comprimento: config.comprimento ?? "",
+      largura: config.largura ?? "",
+      altura: config.altura ?? "",
+      pavimentos: config.pavimentos ?? "",
+      abertura: config.abertura ?? "",
+      porta: config.porta ?? "",
+      camadaBetumeAlvo: config.camadaBetumeAlvo ?? "interno",
+      madeirasUsadas: [],
       etapasConcluidas: 0,
-      nivelBetume: 0,
+      betumeInterno: 0,
+      betumeExterno: 0,
       aguaInfiltrada: 0,
       inclinacao: 0,
     },
@@ -105,21 +116,25 @@ export function iniciarDiluvio(estado) {
   estado.eventoSom = "trovao";
 }
 
-export function completarObraParaTeste(estado) {
-  if (estado.status === "PREPARACAO") estado.status = "CONSTRUCAO";
-  if (estado.status !== "CONSTRUCAO") return;
-  estado.arca.etapasConcluidas = CONSTANTES_ARCA.TOTAL_ETAPAS;
-  estado.arca.nivelBetume = 0.9;
-  estado.eventoSom = "entrega";
-}
-
 export function largarCarga(estado) {
   if (estado.status !== "CONSTRUCAO") return;
   estado.jogador.qtdMadeira = 0;
+  estado.jogador.tipoMadeiraCarregada = null;
   estado.jogador.qtdBetume = 0;
   const pv = calcularPesoEVelocidade(0, 0);
   estado.jogador.pesoTotal = pv.pesoTotal;
   estado.jogador.velocidadeAtual = pv.velocidadeAtual;
+}
+
+export function refazerObra(estado) {
+  if (estado.status !== "CONSTRUCAO") return;
+  estado.tempoRestante = Math.max(0, estado.tempoRestante - CONSTANTES_ARCA.PENALIDADE_RETRABALHO);
+  estado.arca.etapasConcluidas = 0;
+  estado.arca.madeirasUsadas = [];
+  estado.arca.betumeInterno = 0;
+  estado.arca.betumeExterno = 0;
+  largarCarga(estado);
+  estado.eventoSom = "alerta";
 }
 
 export function definirDestinoToque(estado, x, y) {
@@ -141,7 +156,6 @@ export function atualizarFase1(estado, input, dt) {
       return;
     }
 
-    // Movimento por teclado/D-pad ou toque direto no mapa
     let dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     let dy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
 
@@ -168,7 +182,6 @@ export function atualizarFase1(estado, input, dt) {
     let nx = Math.max(20, Math.min(MAPA.largura - 20, estado.jogador.x + dx * estado.jogador.velocidadeAtual * dt));
     let ny = Math.max(20, Math.min(MAPA.altura - 20, estado.jogador.y + dy * estado.jogador.velocidadeAtual * dt));
 
-    // Colisao suave com rochas e verificacao de cobertura
     let escondido = false;
     for (const r of ROCHAS) {
       const distR = Math.hypot(nx - r.x, ny - r.y);
@@ -184,12 +197,13 @@ export function atualizarFase1(estado, input, dt) {
     estado.jogador.y = ny;
     estado.jogador.escondido = escondido;
 
-    // IA dos Nefilim (PATRULHA -> ALERTA -> PERSEGUICAO)
+    // IA dos Nefilim
     for (const n of estado.nefilins) {
       const dist = Math.hypot(estado.jogador.x - n.x, estado.jogador.y - n.y);
       const raioEfetivo = estado.jogador.escondido ? n.raioPercepcao * 0.45 : n.raioPercepcao;
+      const noCanteiro = dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.canteiro);
 
-      if (dist < raioEfetivo && !dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.canteiro)) {
+      if (dist < raioEfetivo && !noCanteiro) {
         if (n.estadoIA === "PATRULHA") {
           n.estadoIA = "ALERTA";
           n.timerAlerta = 0.45;
@@ -198,20 +212,17 @@ export function atualizarFase1(estado, input, dt) {
           n.timerAlerta -= dt;
           if (n.timerAlerta <= 0) n.estadoIA = "PERSEGUICAO";
         }
-      } else if (dist > n.raioPercepcao * 1.45 || dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.canteiro)) {
+      } else if (dist > n.raioPercepcao * 1.45 || noCanteiro) {
         n.estadoIA = "PATRULHA";
       }
 
       if (n.estadoIA === "PERSEGUICAO") {
         const vx = (estado.jogador.x - n.x) / Math.max(1, dist);
         const vy = (estado.jogador.y - n.y) / Math.max(1, dist);
-        n.x += vx * 108 * dt;
-        n.y += vy * 108 * dt;
+        n.x += vx * 105 * dt;
+        n.y += vy * 105 * dt;
       } else if (n.estadoIA === "PATRULHA") {
-        // Retorna suavemente para a trilha base
-        if (Math.abs(n.x - n.baseX) > 2) {
-          n.x += Math.sign(n.baseX - n.x) * 65 * dt;
-        }
+        if (Math.abs(n.x - n.baseX) > 2) n.x += Math.sign(n.baseX - n.x) * 65 * dt;
         n.y += n.vy * dt;
         if (n.y <= n.minY || n.y >= n.maxY) {
           n.vy *= -1;
@@ -219,8 +230,7 @@ export function atualizarFase1(estado, input, dt) {
         }
       }
 
-      const distFinal = Math.hypot(estado.jogador.x - n.x, estado.jogador.y - n.y);
-      if (distFinal < estado.jogador.raio + n.raio - 2) {
+      if (Math.hypot(estado.jogador.x - n.x, estado.jogador.y - n.y) < estado.jogador.raio + n.raio - 2) {
         estado.jogador.vivo = false;
         estado.status = "AVALIACAO_FINAL";
         estado.avaliacao = avaliarFaseArca(estado);
@@ -229,32 +239,53 @@ export function atualizarFase1(estado, input, dt) {
       }
     }
 
-    // Coleta e entrega
+    // Coleta nos 3 bosques, betume e entrega no canteiro
     estado.cooldownColeta = Math.max(0, estado.cooldownColeta - dt);
     if (estado.cooldownColeta <= 0) {
-      if (dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.floresta) && estado.jogador.qtdMadeira < 5) {
-        estado.jogador.qtdMadeira += 1;
-        estado.cooldownColeta = 0.38;
-        estado.eventoSom = "coleta";
-      } else if (dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.betume) && estado.jogador.qtdBetume < 5) {
+      for (const b of MAPA.bosques) {
+        if (
+          dentroDoRetangulo(estado.jogador.x, estado.jogador.y, b) &&
+          estado.jogador.qtdMadeira < 5 &&
+          (estado.jogador.tipoMadeiraCarregada === null || estado.jogador.tipoMadeiraCarregada === b.id)
+        ) {
+          estado.jogador.qtdMadeira += 1;
+          estado.jogador.tipoMadeiraCarregada = b.id;
+          estado.cooldownColeta = 0.38;
+          estado.eventoSom = "coleta";
+          break;
+        }
+      }
+
+      if (dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.betume) && estado.jogador.qtdBetume < 5) {
         estado.jogador.qtdBetume += 1;
         estado.cooldownColeta = 0.38;
         estado.eventoSom = "coleta";
       } else if (dentroDoRetangulo(estado.jogador.x, estado.jogador.y, MAPA.canteiro)) {
         let entregou = false;
-        if (estado.jogador.qtdMadeira > 0) {
+        if (estado.jogador.qtdMadeira > 0 && estado.jogador.tipoMadeiraCarregada) {
           estado.arca.etapasConcluidas = Math.min(
             CONSTANTES_ARCA.TOTAL_ETAPAS,
             estado.arca.etapasConcluidas + estado.jogador.qtdMadeira
           );
+          if (!estado.arca.madeirasUsadas.includes(estado.jogador.tipoMadeiraCarregada)) {
+            estado.arca.madeirasUsadas.push(estado.jogador.tipoMadeiraCarregada);
+          }
           estado.jogador.qtdMadeira = 0;
+          estado.jogador.tipoMadeiraCarregada = null;
           entregou = true;
         }
+
         if (estado.jogador.qtdBetume > 0) {
-          estado.arca.nivelBetume = Math.min(1, estado.arca.nivelBetume + estado.jogador.qtdBetume * 0.1);
+          const incremento = estado.jogador.qtdBetume * 0.2;
+          if (estado.arca.camadaBetumeAlvo === "interno") {
+            estado.arca.betumeInterno = Math.min(1, estado.arca.betumeInterno + incremento);
+          } else {
+            estado.arca.betumeExterno = Math.min(1, estado.arca.betumeExterno + incremento);
+          }
           estado.jogador.qtdBetume = 0;
           entregou = true;
         }
+
         if (entregou) estado.eventoSom = "entrega";
       }
 
@@ -265,23 +296,25 @@ export function atualizarFase1(estado, input, dt) {
     return;
   }
 
-  // Simulacao do Diluvio
+  // Diluvio
   if (estado.status === "DILUVIO") {
     estado.diluvio.tempoDecorrido += dt;
     const infiltracao = calcularInfiltracao(estado.arca, estado.diluvio.intensidade, dt);
     estado.arca.aguaInfiltrada = Math.min(1, estado.arca.aguaInfiltrada + infiltracao);
 
+    const build = avaliarConstrucao(estado.arca);
     const flut = calcularFlutuabilidade(estado.arca);
     const est = calcularEstabilidade(estado.arca, estado.diluvio.tempoDecorrido);
     estado.arca.inclinacao = est.inclinacao;
 
-    const falhaImediata =
-      estado.arca.tipoMadeira !== "gofer" && estado.diluvio.tempoDecorrido > 2.5;
+    const falhaEstruturalRapida =
+      (!build.apenasGofer || !build.obraConcluida || !build.dimensoesValidas) &&
+      estado.diluvio.tempoDecorrido > 3.0;
 
     if (
       flut.afundou ||
       est.emborcou ||
-      falhaImediata ||
+      falhaEstruturalRapida ||
       estado.diluvio.tempoDecorrido >= CONSTANTES_ARCA.DURACAO_DILUVIO
     ) {
       estado.status = "AVALIACAO_FINAL";
