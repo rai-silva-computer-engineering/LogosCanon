@@ -1,48 +1,56 @@
-|[Avançar &rarr;](./arquitetura.md)||
-|:-------|-------:|
+# Logos Canon — Especificação de Requisitos e Escopo
 
+**Versão:** 1.0  
+**Status:** Oficial (Baseline Greenfield)  
+**Projeto:** Logos Canon  
+**Repositório:** `rai-silva-computer-engineering/LogosCanon`  
+**Autor:** Raí Da Cruz Silva
 
-# Game Design Document: Logos Canon
+## 1. Visão Geral do Produto
 
-## 1. Visão Geral
-**Logos Canon** é um simulador físico e estrutural fundamentado em eventos bíblicos. O jogador precisa aplicar variáveis exatas de engenharia, balística e acústica para avançar. O fracasso matemático na execução dos parâmetros resulta em falha punitiva.
+O **Logos Canon** é um jogo de engenharia, sobrevivência e obediência bíblica dividido em fases temáticas. O progresso do jogador depende simultaneamente da fidelidade às instruções bíblicas e do cumprimento rigoroso das leis físicas simuladas pelo motor do jogo.
 
-## 2. Arquitetura do Sistema
-Para garantir o rigor das simulações físicas, o núcleo do jogo é projetado com foco em linguagens de baixo nível (C, C++ ou Rust), permitindo controle estrito de memória e processamento em tempo real de cálculos complexos, como fluidodinâmica e colisões vetoriais.
+### 1.1 Escopo Macro das Fases
 
----
+| Fase | Título | Pilares de Simulação Física | Status |
+| :--- | :--- | :--- | :--- |
+| **Fase 1** | **A Arca de Noé (O Desafio de Gôfer)** | Dimensões estruturais em côvados, seleção de material, impermeabilização (betume), empuxo/flutuabilidade, estabilidade e resistência ao Dilúvio. | **Em desenvolvimento (MVP)** |
+| **Fase 2** | **Davi e Golias** | Física balística, força centrífuga da funda, trajetória parabólica e impacto cinético. | Backlog |
+| **Fase 3** | **As Muralhas de Jericó** | Física acústica, frequência natural e ressonância estrutural. | Backlog |
 
-## 3. Fases e Mecânicas Físicas
+## 2. Escopo do MVP — Fase 1 (A Arca de Noé)
 
-### Fase 1: O Desafio de Gôfer (A Construção da Arca)
+O MVP contempla um simulador jogável em navegador (hospedado na Vercel) que permite executar simulações práticas completas da Fase 1, preservando a correspondência matemática com o núcleo original em linguagem C.
 
-#### 3.1. Visão Geral da Fase
-Nesta fase inaugural, o jogador assume a responsabilidade da construção da Arca. O objetivo não envolve combate, mas sim planejamento, precisão, engenharia de sobrevivência e, acima de tudo, obediência estrita às métricas divinas. O desafio é construir uma embarcação funcional e impermeável antes que o cronômetro do dilúvio zere.
+## 3. Requisitos Funcionais (RF)
 
-#### 3.2. Mecânicas Principais (Core Mechanics)
-*   **O Sistema de Côvados:** A interface não fornece marcações modernas (como metros ou centímetros). O menu de missões é um pergaminho com as instruções de Gênesis 6. O jogador deve converter a proporção bíblica (300 côvados de comprimento, 50 de largura e 30 de altura) para a grade de construção tridimensional do jogo. O corte da madeira exige precisão milimétrica.
-*   **Coleta de Materiais Específicos:** O mapa oferece diversos tipos de árvores, mas apenas a "Madeira de Gôfer" garante a flutuabilidade e resistência corretas. Se o jogador tentar acelerar o processo usando madeiras mais fáceis de cortar ou mais próximas do acampamento (ex: pinheiro), a estrutura cederá sob a pressão da simulação de fluidos.
-*   **Sistema de Impermeabilização (Betume):** Não basta encaixar a madeira. O jogo possui uma mecânica de selamento. O jogador deve aplicar betume por dentro e por fora de **todas** as juntas estruturais. O motor do jogo rastreia cada emenda. Uma junta sem betume é classificada silenciosamente como um "ponto de falha" (leak point).
+- **RF-01 — Gestão de Tempo da Construção:** O sistema deve controlar o tempo restante até o início do Dilúvio (`420.0` unidades de tempo no protótipo base), encerrando a etapa de construção ao zerar o cronômetro ou quando o jogador acionar manualmente o teste do Dilúvio.
+- **RF-02 — Controle do Jogador e Carga:** O sistema deve gerenciar o inventário carregado por Noé (`qtd_madeira`, `qtd_betume`), calcular o `peso_total` e ajustar dinamicamente a `velocidade_atual` conforme o peso transportado.
+- **RF-03 — Ameaça dos Nefilim e Rotas:** O sistema deve simular a patrulha/presença dos Nefilim no mapa e permitir que o jogador escolha rotas de coleta e retorno ao canteiro evitando colisões letais (`vivo = false`).
+- **RF-04 — Seleção e Coleta de Materiais:** O sistema deve diferenciar a **madeira de Gôfer** de madeiras impróprias e exigir coleta de **betume** para vedação das juntas da estrutura.
+- **RF-05 — Construção da Arca em Côvados:** O sistema deve permitir construir a Arca em etapas (20 etapas estruturais) validando rigorosamente as dimensões exatas especificadas: **300 côvados de comprimento × 50 côvados de largura × 30 côvados de altura**.
+- **RF-06 — Impermeabilização (Selamento com Betume):** O sistema deve rastrear o percentual de selamento da Arca; áreas ou juntas sem betume devem gerar pontos de infiltração (*leak points*) durante o Dilúvio.
+- **RF-07 — Simulação Física do Dilúvio:** Ao iniciar o Dilúvio, o motor deve calcular em tempo real:
+  - **Flutuabilidade (Empuxo):** relação entre massa total da Arca, água infiltrada e volume deslocado.
+  - **Estabilidade:** centro de massa dinâmico e inclinação estrutural frente às ondas.
+  - **Integridade do Material:** penalidade ou colapso imediato caso tenha sido usada madeira diferente de Gôfer.
+- **RF-08 — Avaliação e Veredito Final:** O sistema deve classificar o resultado da simulação com diagnósticos claros (ex.: `FASE_VITORIA`, `DERROTA_NAUFRAGIO`, `DERROTA_COLAPSO_ESTRUTURAL`, `DERROTA_NEFILIM`, `DERROTA_DIMENSOES_INVALIDAS`), exibindo o motivo técnico da aprovação ou falha.
+- **RF-09 — Telemetria e Reinício de Simulação:** A interface deve exibir em tempo real os indicadores físicos (côvados, progresso da obra, betume, peso, empuxo, infiltração, estabilidade) e permitir reiniciar simulações com diferentes parâmetros para testes práticos.
 
-#### 3.3. A Tela de Teste (O Dilúvio)
-Quando o tempo de construção acaba, os controles de engenharia são bloqueados e a cinemática do dilúvio começa. O jogador é trancado na arca e o motor de física assume o controle.
-*   **Condição de Vitória:** A simulação de empuxo calcula o volume da arca e seu peso. Se as medidas estiverem corretas e seladas, a arca balança, estabiliza e flutua. Fase concluída.
-*   **Condição de Derrota (Game Over):** Se as proporções gerarem um centro de massa instável, a arca tomba. Se houver frestas sem betume, a física da água detecta a brecha e invade o casco. A embarcação perde flutuabilidade e afunda com o peso da água e dos animais.
-*   **Mensagem de Derrota:** A tela escurece lentamente ao som da estrutura cedendo. Surge o texto: *"FAILED. Você não seguiu as orientações do Salvador."*
+## 4. Regras de Negócio (RN) — Fase 1
 
-#### 3.4. Requisitos Técnicos e Arquitetura de Física
-Para que o peso da madeira, o centro de massa dinâmico (com animais se movendo dentro) e a simulação de fluidos funcionem sem travar o jogo, o núcleo (*core*) de física exigirá otimização extrema. A lógica de colisão e empuxo não pode depender de *scripts* genéricos. O desenvolvimento dos módulos de detecção de frestas e cálculo de volume deslocado precisará ser construído em linguagens de baixo nível (como C, C++ ou Rust) para garantir o gerenciamento rigoroso de memória e processamento em tempo real durante a subida das águas.
+- **RN-01 (Medidas Exatas):** A aprovação estrutural exige `comprimento == 300`, `largura == 50` e `altura == 30` côvados. Desvios comprometem estabilidade ou reprovam o julgamento.
+- **RN-02 (Obrigatoriedade da Madeira de Gôfer):** Apenas madeira de Gôfer suporta a pressão hidrostática do Dilúvio; outros tipos resultam em falha estrutural na simulação.
+- **RN-03 (Vedação com Betume):** A taxa de infiltração de água é inversamente proporcional à cobertura de betume aplicada interna e externamente.
+- **RN-04 (Relação Peso × Velocidade):** Quanto maior a carga transportada pelo jogador, menor sua velocidade de deslocamento, criando risco tático frente aos Nefilim.
+- **RN-05 (Condição de Vitória):** A Fase 1 só retorna `FASE_VITORIA` quando a obra está concluída, com medidas válidas, madeira de Gôfer, vedação suficiente para impedir afundamento e estabilidade mantida durante todo o ciclo do Dilúvio.
+- **RN-06 (Fidelidade ao Núcleo C):** Todas as constantes e fórmulas implementadas na camada web devem refletir os contratos definidos nos módulos em C preservados em `legacy-c/`.
 
----
+## 5. Requisitos Não Funcionais (RNF)
 
-### Fase 2: Davi e Golias (Balística e Cinética)
-*(Em desenvolvimento - Foco no cálculo vetorial, força centrífuga da funda e impacto cinético).*
-
-### Fase 3: As Muralhas de Jericó (Acústica e Ressonância)
-*(Em desenvolvimento - Foco em frequência de ressonância natural da pedra e fadiga de material por ondas sonoras).*
-
-
-|[Avançar &rarr;](./arquitetura.md)||
-|:-------|-------:|
-
-
+- **RNF-01 — Execução Web Zero-Instalação:** O protótipo deve rodar diretamente em navegadores modernos (desktop e mobile) via deploy contínuo na Vercel conectado à branch `main` do GitHub.
+- **RNF-02 — Arquitetura Modular:** Separação estrita entre motor físico (`src/engine`), entidades (`src/entities`), orquestração de jogo (`src/game`) e renderização/interface (`src/ui`).
+- **RNF-03 — Padronização de Identificadores:** Todos os nomes de pastas, arquivos, módulos, funções e variáveis devem evitar acentos, cedilha e espaços.
+- **RNF-04 — Determinismo e Testabilidade:** As funções de física em `src/engine/` devem ser puras (sem dependência do DOM ou Canvas), permitindo testes unitários e simulações reproduzíveis.
+- **RNF-05 — Desempenho:** O loop de simulação e renderização em Canvas 2D deve operar de forma fluida (alvo de 60 FPS em navegadores padrão).
+- **RNF-06 — Rastreabilidade:** Toda documentação oficial fica versionada em `docs/` e os protótipos originais em C ficam preservados em `legacy-c/`.
