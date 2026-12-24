@@ -210,13 +210,31 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			(function(){
+  var sp = document.getElementById('status-progress');
+  if (sp) sp.style.display = 'none';
+  var sub = document.querySelector('#status-splash div:last-child');
+  if (sub) sub.textContent = 'Starting 3D Engine...';
+  var ov = document.getElementById('status');
+  if (ov) ov.style.transition = 'opacity 0.8s ease';
+  var frames = 0;
+  function waitReady(){
+    frames++;
+    if (frames < 10) { requestAnimationFrame(waitReady); return; }
+    setTimeout(function(){
+      if (ov) ov.style.opacity = '0';
+      setTimeout(function(){ setStatusMode('hidden'); }, 800);
+    }, 1200);
+  }
+  requestAnimationFrame(waitReady);
+})();
 		}, displayFailureNotice);
 	}
 }());
 		</script>
 	</body>
 </html>
+
 
 
 
